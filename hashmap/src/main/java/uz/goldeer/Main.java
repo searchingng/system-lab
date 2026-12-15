@@ -1,15 +1,18 @@
 package uz.goldeer;
 
-import uz.goldeer.students.StudentId;
+import uz.goldeer.map.HMap;
 
-import java.time.LocalDate;
-import java.util.HashMap;
 
 public class Main {
     static void main() {
-        var map = new HashMap<StudentId, String>();
-        map.put(new StudentId(2021, LocalDate.of(2004, 5, 1), "CS"), "SK");
-        map.put(new StudentId(2021, LocalDate.of(2004, 8, 13), "CS"), "ZU");
-        map.put(new StudentId(2021, LocalDate.of(2003, 10, 7), "CS"), "SHR");
+        var map = new HMap<Integer, String>();
+        map.put(1, "A");
+        map.put(2, "B");
+        map.put(3, "C");
+        IO.println(map);
+        map.put(17, "D");
+        map.put(33, "D");
+        map.put(65, "D");
+        IO.println(map);
     }
 }

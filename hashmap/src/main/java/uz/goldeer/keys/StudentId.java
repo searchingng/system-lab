@@ -1,4 +1,4 @@
-package uz.goldeer.students;
+package uz.goldeer.keys;
 
 import lombok.Getter;
 
