@@ -13,6 +13,11 @@ public class Color {
     }
 
     @Override
+    public boolean equals(Object o) {
+        return o instanceof Color c && c.a == this.a;
+    }
+
+    @Override
     public String toString() {
         return "Color(" + a + ")";
     }

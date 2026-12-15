@@ -26,6 +26,17 @@ public class HMapTest {
     }
 
     @Test
+    void equalButDiffHashKeyTest() {
+        var k1 = new Color(2);
+        var k2 = new Color(2);
+
+        var m = new HMap<Color, Integer>();
+        m.put(k1, 2);
+        assertNull(m.get(k2));
+        assertEquals(2, m.get(k1));
+    }
+
+    @Test
     void putSameBucketDiffHashTest() {
         var m = new HMap<Integer, Integer>();
         m.put(1, 1);
