@@ -13,6 +13,8 @@ public class Main {
         map.put(17, "D");
         map.put(33, "D");
         map.put(65, "D");
-        IO.println(map);
+        Integer a = 10000;
+        Integer b = 10000;
+        IO.println(b == a);
     }
 }

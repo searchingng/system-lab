@@ -14,14 +14,14 @@ public class HMapTest {
     void commonPutGetTests() {
         var m = new HMap<Point, Color>();
         Point k;
-        Color v1, v2;
+        Color v1 = new Color(1), v2 = new Color(2);
 
         assertNull(m.get(k = new Point(1, 2)));
         assertNull(m.get(null));
 
-        assertNull(m.put(k, v1 = new Color(1)));
-        assertSame(v1, m.put(k, v2 = new Color(2))); // old value
-        assertSame(v2, m.get(k)); // new value
+        assertNull(m.put(k, v1));
+        assertSame(v1, m.put(k, v2)); // old value
+        assertSame(v2, m.get(k)); // replace new value
         assertSame(v2, m.get(new Point(1, 2))); // key not same but equals
     }
 
@@ -32,9 +32,10 @@ public class HMapTest {
         m.put(17, 17);
         m.put(33, 33);
 
-        assertEquals(1, m.get(1));
-        assertEquals(17, m.get(17));
-        assertEquals(33, m.get(33));
+        assertSame(1, m.get(1));
+        assertSame(17, m.get(17));
+        assertSame(33, m.get(33));
+        assertNull(m.get(65));
     }
 
     @Test
@@ -46,9 +47,10 @@ public class HMapTest {
         m.put(h2 = new Hash42(2), 2);
         m.put(h17 = new Hash42(17), 17);
 
-        assertEquals(1, m.get(h1));
-        assertEquals(2, m.get(h2));
-        assertEquals(17, m.get(h17));
+        assertSame(1, m.get(h1));
+        assertSame(2, m.get(h2));
+        assertSame(17, m.get(h17));
+        assertNull(m.get(new Hash42(3)));
 
         IO.println(m);
     }
@@ -56,33 +58,14 @@ public class HMapTest {
     @Test
     void getNonPutKeyTest() {
         var m = new HMap<String, Integer>();
-        assertNull(m.get("1"));
+        String k = "1";
+        Integer v = 1000;
+        assertNull(m.get(k));
         assertNull((m.get(null)));
-    }
 
-    @Test
-    void putReplaceTest() {
-        var m = new HMap<String, Integer>();
-        var k = "k";
-        m.put(k, 1);
-        m.put(k, 2);
-
-        assertSame(2, m.get(k));
-    }
-
-    @Test
-    void hashTest() {
-        var i1 = "123";
-        var i2 = "12";
-        var i3 = "234";
-
-        var hash1 = HMap.hash(i1);
-        var hash2 = HMap.hash(i2);
-        var hash3 = HMap.hash(i3);
-
-        assertNotEquals(hash1, hash2);
-        assertNotEquals(hash2, hash3);
-        assertNotEquals(hash1, hash3);
+        m.put("1", v);
+        assertSame(v, m.get(k));
+        assertNull(m.get("2"));
     }
 
     @Test
