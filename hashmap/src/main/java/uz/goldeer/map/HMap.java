@@ -208,13 +208,12 @@ public class HMap<K, V> {
 
     private Node<K, V> removeNode(int hash, K key) {
         Node<K, V>[] tab;
-        Node<K, V> p, node = null;
+        Node<K, V> e, p, node = null;
         int n, i;
         if ((tab = table) != null && (n = tab.length) != 0 && (p = tab[i = (n-1) & hash]) != null) {
             if (hash == p.hash && Objects.equals(key, p.key)) {
                 node = p;
-            } else {
-                Node<K, V> e = p.next;
+            } else if ((e = p.next) != null) {
                 do {
                     if (hash == e.hash && Objects.equals(key, e.key)) {
                         node = e;

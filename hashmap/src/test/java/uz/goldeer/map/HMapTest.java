@@ -152,9 +152,9 @@ public class HMapTest {
         var m = new HMap<Integer, Integer>();
         assertNull(m.remove(2));
         m.put(1605, 5);
+        assertNull(m.remove(37));
         m.put(1621, 21);
         m.put(1653, 53);
-        assertNull(m.remove(37));
         assertEquals(3, m.size());
         assertEquals(21, m.remove(1621));
         assertNull(m.remove(1621));
