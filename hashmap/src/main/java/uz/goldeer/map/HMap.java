@@ -5,10 +5,33 @@ import java.util.Objects;
 public class HMap<K, V> {
 
     static final int DEFAULT_INITIAL_CAPACITY = 1 << 4;
+    static final int MAX_CAPACITY = 1 << 30;
+    static final float DEFAULT_LOAD_FACTOR = 0.75f;
 
+    int threshold = 0;
+    int size = 0;
+    final float loadFactor;
     Node<K, V>[] table;
 
-    public HMap() {}
+    public HMap() {
+        this.loadFactor = DEFAULT_LOAD_FACTOR;
+    }
+
+    public HMap(int initialCapacity) {
+        this(initialCapacity, DEFAULT_LOAD_FACTOR);
+    }
+
+    public HMap(int initialCapacity, float loadFactor) {
+        if (initialCapacity > MAX_CAPACITY || initialCapacity < 0)
+            throw new IllegalArgumentException("Illegal initial capacity: " + initialCapacity);
+        this.loadFactor = loadFactor;
+        this.threshold = tableSizeFor(initialCapacity);
+    }
+
+    private int tableSizeFor(int capacity) {
+        int s = -1 >>> Integer.numberOfLeadingZeros(capacity - 1);
+        return s <= 0 ? 1 : s >= MAX_CAPACITY ? MAX_CAPACITY : s + 1;
+    }
 
     public static class Node<K, V> {
         final int hash;
@@ -55,15 +78,70 @@ public class HMap<K, V> {
         }
     }
 
-    public Node<K, V>[] resize() {
+    final Node<K, V>[] resize() {
         Node<K, V>[] oldTab = table;
-        int newCap = DEFAULT_INITIAL_CAPACITY;
-        if (oldTab == null || oldTab.length == 0)
-            newCap = DEFAULT_INITIAL_CAPACITY;
+        int oldCap = (oldTab == null) ? 0 : oldTab.length;
+        int oldThr = threshold;
+        int newCap, newThr = 0;
 
+        if (oldCap > 0) {
+            if (oldCap >= MAX_CAPACITY) {
+                threshold = Integer.MAX_VALUE;
+                return oldTab;
+            } else {
+                newCap = oldCap << 1;
+                newThr = oldThr << 1;
+            }
+        }
+        else if (oldThr > 0) {
+            newCap = oldThr;
+        } else {
+            newCap = DEFAULT_INITIAL_CAPACITY;
+            newThr = (int) Math.ceil(newCap * loadFactor);
+        }
+
+        if (newThr == 0) {
+            newThr = (int) (newCap * loadFactor);
+        }
+
+        threshold = newThr;
         @SuppressWarnings({"unchecked"})
         Node<K, V>[] newTab = (Node<K, V>[]) new Node[newCap];
         table = newTab;
+
+        for (int i = 0; i < oldCap; i++) {
+            Node<K, V> e = oldTab[i];
+            oldTab[i] = null;
+            if (e != null) {
+                Node<K, V> next, loHead, loTail, hiHead, hiTail;
+                loHead = loTail = hiHead = hiTail = null;
+                do {
+                    next = e.next;
+                    if ((e.hash & oldCap) == 0) {
+                        if (loTail == null)
+                            loHead = e;
+                        else
+                            loTail.next = e;
+                        loTail = e;
+                    } else {
+                        if (hiTail == null)
+                            hiHead = e;
+                        else
+                            hiTail.next = e;
+                        hiTail = e;
+                    }
+                } while ((e = next) != null);
+                if (loTail != null) {
+                    newTab[i] = loHead;
+                    loTail.next = null;
+                }
+                if (hiTail != null) {
+                    newTab[i+oldCap] = hiHead;
+                    hiTail.next = null;
+                }
+            }
+        }
+
         return newTab;
     }
 
@@ -99,6 +177,9 @@ public class HMap<K, V> {
                 return oldValue;
             }
         }
+        if (++size > threshold)
+            resize();
+
         return null;
     }
 
@@ -129,6 +210,15 @@ public class HMap<K, V> {
 
     final Node<K, V> newNode(int hash, K key, V value, Node<K, V> next) {
         return new Node<>(hash, key, value, next);
+    }
+
+    public int size() {
+        return size;
+    }
+
+    public int capacity() {
+        return table == null || table.length == 0 ?
+                (threshold == 0 ? 0 : threshold) : table.length;
     }
 
     @Override

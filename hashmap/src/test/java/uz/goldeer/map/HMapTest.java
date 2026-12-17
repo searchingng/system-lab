@@ -6,6 +6,9 @@ import uz.goldeer.keys.Color;
 import uz.goldeer.keys.Hash42;
 import uz.goldeer.keys.Point;
 
+import java.util.function.Function;
+import java.util.stream.IntStream;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class HMapTest {
@@ -81,18 +84,67 @@ public class HMapTest {
 
     @Test
     void testWith1000Items() {
-        var m = new  HMap<Integer, String>();
-        var values = new String[1000];
+        var m = new HMap<Integer, String>();
+        var size = 1000;
+        var values = new String[size];
         String v;
+        Integer k;
+        Function<Integer, Integer> func = x -> 16 * x + 1;
 
-        for (int i = 0; i < 1000; i++) {
+        for (int i = 0; i < size; i++) {
+            k = func.apply(i);
             v = "v" + i;
-            m.put(i, v);
+            m.put(k, v);
             values[i] = v;
         }
 
-        for (int i = 0; i < 1000; i++) {
-            assertSame(values[i], m.get(i));
+        for (int i = 0; i < size; i++) {
+            k = func.apply(i);
+            assertSame(values[i], m.get(k));
         }
+
+        assertEquals(size, m.size());
     }
+
+    @Test
+    void sameBucketSplitsAfterResizeTest() {
+        var m = new HMap<Integer, Integer>();
+        m.put(5, 5);
+        m.put(21, 21);
+        m.put(37, 37);
+        m.resize();
+
+        assertEquals(5, m.get(5));
+        assertEquals(21, m.get(21));
+        assertEquals(37, m.get(37));
+    }
+
+    @Test
+    void shouldResizeSizeCatchThresholdTest() {
+        var initialCap = 16;
+        var lf = 0.75f;
+        int threshold = (int) Math.ceil(lf * initialCap);
+
+        var m = new HMap<Integer, Integer>(initialCap, lf);
+        IntStream.range(0, threshold).forEach(i -> {
+            m.put(i, i);
+            assertEquals(initialCap, m.capacity());
+        });
+
+        m.put(13, 13);
+        assertEquals(initialCap << 1, m.capacity());
+    }
+
+    @Test
+    void shouldNotResizeForSameKey() {
+        var m = new HMap<Integer, Integer>();
+        int n = 13;
+        IntStream.range(0, n).forEach(i -> m.put(i, i));
+        assertEquals(5, m.get(5));
+        m.put(5, 25);
+        m.put(4, 16);
+        assertEquals(25, m.get(5));
+        assertEquals(n, m.size());
+    }
+
 }
