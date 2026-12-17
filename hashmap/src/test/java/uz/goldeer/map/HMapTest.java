@@ -147,4 +147,32 @@ public class HMapTest {
         assertEquals(n, m.size());
     }
 
+    @Test
+    void commonRemoveTest() {
+        var m = new HMap<Integer, Integer>();
+        assertNull(m.remove(2));
+        m.put(1605, 5);
+        m.put(1621, 21);
+        m.put(1653, 53);
+        assertNull(m.remove(37));
+        assertEquals(3, m.size());
+        assertEquals(21, m.remove(1621));
+        assertNull(m.remove(1621));
+        assertEquals(2, m.size());
+        assertNull(m.put(1621, 21));
+        assertEquals(53, m.remove(1653));
+        assertEquals(5, m.remove(1605));
+        assertEquals(1, m.size());
+        assertEquals(21, m.get(1621));
+    }
+
+    @Test
+    void nullKeyTest() {
+        var m = new  HMap<Integer, Integer>(16);
+        assertNull(m.put(null, 1));
+        assertEquals(1, m.size());
+        assertEquals(1, m.put(null, 22));
+        assertEquals(22, m.remove(null));
+    }
+
 }

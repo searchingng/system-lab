@@ -46,10 +46,6 @@ public class HMap<K, V> {
             this.next = next;
         }
 
-        public Node(int hash, K key, V value) {
-            this(hash, key, value, null);
-        }
-
         public final K getKey() {
             return key;
         }
@@ -77,6 +73,46 @@ public class HMap<K, V> {
             );
         }
     }
+
+    public V put(K key, V value) {
+        return putVal(hash(key), key, value);
+    }
+
+    private V putVal(int hash, K key, V value) {
+        Node<K, V>[] tab;
+        Node<K, V> p;
+        int n, i;
+        if ((tab = table) == null || (n = tab.length) == 0)
+            n = (tab = resize()).length;
+
+        if ((p = tab[i = (n-1) & hash]) == null)
+            tab[i] = newNode(hash, key, value, null);
+        else {
+            Node<K, V> e;
+            while (true) {
+                if (hash == p.hash && Objects.equals(key, p.key)) {
+                    e = p;
+                    break;
+                }
+                if ((e = p.next) == null) {
+                    p.next = newNode(hash, key, value, null);
+                    break;
+                }
+                p = p.next;
+            }
+            if (e != null) {
+                V oldValue = e.value;
+                e.value = value;
+                return oldValue;
+            }
+        }
+        if (++size > threshold)
+            resize();
+
+        return null;
+    }
+
+
 
     final Node<K, V>[] resize() {
         Node<K, V>[] oldTab = table;
@@ -145,44 +181,6 @@ public class HMap<K, V> {
         return newTab;
     }
 
-    public V put(K key, V value) {
-        return putVal(hash(key), key, value);
-    }
-
-    private V putVal(int hash, K key, V value) {
-        Node<K, V>[] tab;
-        Node<K, V> p;
-        int n, i;
-        if ((tab = table) == null || (n = tab.length) == 0)
-            n = (tab = resize()).length;
-
-        if ((p = tab[i = (n-1) & hash]) == null)
-            tab[i] = newNode(hash, key, value, null);
-        else {
-            Node<K, V> e;
-            while (true) {
-                if (hash == p.hash && Objects.equals(key, p.key)) {
-                    e = p;
-                    break;
-                }
-                if ((e = p.next) == null) {
-                    p.next = newNode(hash, key, value, null);
-                    break;
-                }
-                p = p.next;
-            }
-            if (e != null) {
-                V oldValue = e.value;
-                e.value = value;
-                return oldValue;
-            }
-        }
-        if (++size > threshold)
-            resize();
-
-        return null;
-    }
-
     public V get(K key) {
         Node<K, V> e;
         return (e = getNode(key)) == null ? null : e.value;
@@ -203,6 +201,40 @@ public class HMap<K, V> {
         return null;
     }
 
+    public V remove(K key) {
+        Node<K, V> e;
+        return (e = removeNode(hash(key), key)) == null ? null : e.value;
+    }
+
+    private Node<K, V> removeNode(int hash, K key) {
+        Node<K, V>[] tab;
+        Node<K, V> p, node = null;
+        int n, i;
+        if ((tab = table) != null && (n = tab.length) != 0 && (p = tab[i = (n-1) & hash]) != null) {
+            if (hash == p.hash && Objects.equals(key, p.key)) {
+                node = p;
+            } else {
+                Node<K, V> e = p.next;
+                do {
+                    if (hash == e.hash && Objects.equals(key, e.key)) {
+                        node = e;
+                        break;
+                    }
+                    p = e;
+                } while ((e = e.next) != null);
+            }
+            if (node != null) {
+                if (node == p)
+                    tab[i] = node.next;
+                else
+                    p.next = node.next;
+                --size;
+                return node;
+            }
+        }
+        return null;
+    }
+
     static final <K> int hash(K key) {
         int h;
         return key == null ? 0 : (h = key.hashCode()) ^ (h >>> 16);
@@ -210,6 +242,10 @@ public class HMap<K, V> {
 
     final Node<K, V> newNode(int hash, K key, V value, Node<K, V> next) {
         return new Node<>(hash, key, value, next);
+    }
+
+    public boolean isEmpty() {
+        return size == 0;
     }
 
     public int size() {
