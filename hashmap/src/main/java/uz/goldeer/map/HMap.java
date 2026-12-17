@@ -124,20 +124,18 @@ public class HMap<K, V> {
             if (oldCap >= MAX_CAPACITY) {
                 threshold = Integer.MAX_VALUE;
                 return oldTab;
-            } else {
-                newCap = oldCap << 1;
+            } else if ((newCap = oldCap << 1) < MAX_CAPACITY && oldCap >= DEFAULT_INITIAL_CAPACITY) {
                 newThr = oldThr << 1;
             }
-        }
-        else if (oldThr > 0) {
+        } else if (oldThr > 0) {
             newCap = oldThr;
         } else {
             newCap = DEFAULT_INITIAL_CAPACITY;
-            newThr = (int) Math.ceil(newCap * loadFactor);
+            newThr = (int) (DEFAULT_LOAD_FACTOR * DEFAULT_INITIAL_CAPACITY);
         }
-
         if (newThr == 0) {
-            newThr = (int) (newCap * loadFactor);
+            float lf = newCap * loadFactor;
+            newThr = (newCap < MAX_CAPACITY && lf <= (float) MAX_CAPACITY) ? (int) lf : Integer.MAX_VALUE;
         }
 
         threshold = newThr;
