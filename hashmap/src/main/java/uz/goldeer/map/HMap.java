@@ -28,7 +28,7 @@ public class HMap<K, V> {
         this.threshold = tableSizeFor(initialCapacity);
     }
 
-    private int tableSizeFor(int capacity) {
+    static int tableSizeFor(int capacity) {
         int s = -1 >>> Integer.numberOfLeadingZeros(capacity - 1);
         return s <= 0 ? 1 : s >= MAX_CAPACITY ? MAX_CAPACITY : s + 1;
     }
