@@ -8,10 +8,8 @@ import net.jqwik.api.state.ActionChain;
 import net.jqwik.api.state.Transformer;
 import net.jqwik.api.statistics.Statistics;
 
-import javax.swing.*;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -99,7 +97,7 @@ public class HMapAndHashMapTest {
             assertEquals(hashmap.size(), hmap.size());
         }
 
-        Statistics.label("capaciy")
+        Statistics.label("capacity")
                 .collect(hmap.capacity());
     }
 
@@ -134,10 +132,6 @@ public class HMapAndHashMapTest {
                             b -> assertEquals(b.hashMap.remove(k), b.hmap.remove(k))
                     ));
         }
-        @Override
-        public boolean precondition(Both state) {
-            return !state.hashMap.isEmpty();
-        }
     }
 
     @Provide
@@ -150,9 +144,12 @@ public class HMapAndHashMapTest {
 
     @Property(shrinking = ShrinkingMode.FULL)
     void hmapMatchesHashMap(@ForAll("chains") ActionChain<Both> chain) {
-        chain.withInvariant("size",
-                s -> assertEquals(s.hashMap.size(), s.hmap.size())
-        ).run();
+        chain
+                .withInvariant("size", s -> assertEquals(s.hashMap.size(), s.hmap.size()))
+                .withInvariant(s ->
+                        s.hashMap.forEach((k, v) -> assertEquals(v, s.hmap.get(k)))
+                )
+                .run();
     }
 
 }
