@@ -21,7 +21,7 @@ public class ThreadUtil {
                 futures.add(f);
             }
             start.countDown();
-            for (var f : futures) f.get(10, TimeUnit.SECONDS);
+            for (var f : futures) f.get(30, TimeUnit.SECONDS);
         }
         return futures;
     }

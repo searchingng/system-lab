@@ -18,7 +18,7 @@ public class UnsafeSquareCache implements SquareCache {
     }
 
     public long get(long n) {
-        if (lastN.get() == n) put(n);
+        if (lastN.get() != n) put(n);
         return lastSq.get();
     }
 

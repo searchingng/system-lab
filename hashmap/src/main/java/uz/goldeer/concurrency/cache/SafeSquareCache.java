@@ -13,10 +13,8 @@ public class SafeSquareCache implements SquareCache {
         return lastSq == lastN * lastN;
     }
 
-    public long get(long n) {
-        synchronized (this) {
-            if (lastN != n) put(n);
-        }
+    public synchronized long get(long n) {
+        if (lastN != n) put(n);
         return lastSq;
     }
 }
