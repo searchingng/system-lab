@@ -2,11 +2,13 @@ package uz.goldeer.concurrency.cache;
 
 import lombok.SneakyThrows;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class SlowSquareCache implements SquareCache {
 
     private long lastN;
     private long lastSq;
-
+    public AtomicInteger called = new AtomicInteger(0);
 
     @Override
     public synchronized void put(long n) {
@@ -40,8 +42,13 @@ public class SlowSquareCache implements SquareCache {
     }
 
     @SneakyThrows
-    public static long slowSquare(long n) {
+    public long slowSquare(long n) {
         Thread.sleep(10);
+        called.incrementAndGet();
         return n * n;
+    }
+
+    public synchronized int getCalled() {
+        return called.get();
     }
 }

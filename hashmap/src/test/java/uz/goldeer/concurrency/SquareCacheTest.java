@@ -58,8 +58,9 @@ public class SquareCacheTest {
         long end = System.currentTimeMillis();
 
         assertEquals(THREADS * n, counter.get());
-        IO.println("done in %d ms".formatted(end - start));
-//        done in 8534 ms for full synchronized
+        IO.println("done in %d ms. slowSquare called %d times.".formatted(end - start, cache.getCalled()));
+//        done in 8531 ms. slowSquare called 791 times. for full synchronized
+//        done in 1065 ms. slowSquare called 787 times. for optimally synchronized
     }
 
 }
