@@ -1,7 +1,7 @@
 # system-lab
 
 ### Done
-1. equals and hasCode, contracts
+1. equals and hashCode, contracts
 2. JUnit testing (future codes also)
-3. Hmap (Custom Hashmap) and comparing to hava.util.HashMap with jqwik (property based testing)
+3. Hmap (Custom hash map) and comparing to java.util.HashMap with jqwik (property based testing)
 4. thread safety (lock with synchronized)
