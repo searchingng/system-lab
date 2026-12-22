@@ -1,4 +1,4 @@
-package uz.goldeer.concurrency;
+package uz.goldeer.concurrency.counter;
 
 public class NonAtomicInteger extends Number {
 

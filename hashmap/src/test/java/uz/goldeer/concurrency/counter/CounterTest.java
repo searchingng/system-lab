@@ -1,12 +1,12 @@
-package uz.goldeer.concurrency;
+package uz.goldeer.concurrency.counter;
 
 import org.junit.jupiter.api.Test;
 import uz.goldeer.concurrency.util.ThreadUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.LongAdder;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,15 +17,28 @@ public class CounterTest {
 
     @Test
     void atomicCounter() throws Exception {
-//        var counter = new NonAtomicInteger();
-        var counter = new AtomicInteger();
+        var nonAtomicInteger = new NonAtomicInteger();
+        var atomicInt = new AtomicInteger();
+        var lockingInt = new LockingInteger();
+        var adder = new LongAdder();
 
         ThreadUtil.submitParallel(THREADS, i -> {
-            for (int j = 0; j < N; j++) counter.incrementAndGet();
+            for (int j = 0; j < N; j++) {
+                nonAtomicInteger.incrementAndGet();
+                atomicInt.incrementAndGet();
+                lockingInt.increment();
+                adder.increment();
+            }
             return null;
         });
 
-        assertEquals(THREADS * N, counter.get());
+        long finish = THREADS * N;
+        assertAll("Counters",
+                () -> assertTrue(finish >= nonAtomicInteger.get()),
+                () -> assertEquals(finish, atomicInt.get()),
+                () -> assertEquals(finish, lockingInt.get()),
+                () -> assertEquals(finish, adder.longValue())
+        );
     }
 
     @Test
