@@ -8,7 +8,7 @@ public class SlowSquareCache implements SquareCache {
 
     private long lastN;
     private long lastSq;
-    public AtomicInteger called = new AtomicInteger(0);
+    public final AtomicInteger called = new AtomicInteger(0);
 
     @Override
     public synchronized void put(long n) {

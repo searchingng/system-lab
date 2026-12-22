@@ -4,8 +4,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class UnsafeSquareCache implements SquareCache {
 
-    final AtomicLong lastN = new AtomicLong();
-    final AtomicLong lastSq = new AtomicLong();
+    private final AtomicLong lastN = new AtomicLong();
+    private final AtomicLong lastSq = new AtomicLong();
 
     public void put(long n) {
         lastN.set(n);

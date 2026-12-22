@@ -1,20 +1,14 @@
 package uz.goldeer.concurrency;
 
-import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
-import uz.goldeer.concurrency.cache.SafeSquareCache;
+import uz.goldeer.concurrency.cache.NonLockedSquareCache;
 import uz.goldeer.concurrency.cache.SlowSquareCache;
 import uz.goldeer.concurrency.cache.SquareCache;
-import uz.goldeer.concurrency.cache.UnsafeSquareCache;
 import uz.goldeer.concurrency.util.ThreadUtil;
 
-import java.util.ArrayList;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import static org.junit.jupiter.api.Assertions.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SquareCacheTest {
 
@@ -23,8 +17,9 @@ public class SquareCacheTest {
 
     @Test
     void squareCacheSafetyTest() throws Exception {
-        SquareCache cache = new SafeSquareCache();
+//        SquareCache cache = new SafeSquareCache();
 //        SquareCache cache = new UnsafeSquareCache();
+        SquareCache cache = new NonLockedSquareCache();
         var counter = new AtomicInteger();
 
         ThreadUtil.submitParallel(THREADS, i -> {
