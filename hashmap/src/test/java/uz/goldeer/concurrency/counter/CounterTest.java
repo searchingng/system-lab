@@ -34,7 +34,7 @@ public class CounterTest {
 
         long finish = THREADS * N;
         assertAll("Counters",
-                () -> assertTrue(finish >= nonAtomicInteger.get()),
+                () -> assertTrue(finish > nonAtomicInteger.get()),
                 () -> assertEquals(finish, atomicInt.get()),
                 () -> assertEquals(finish, lockingInt.get()),
                 () -> assertEquals(finish, adder.longValue())

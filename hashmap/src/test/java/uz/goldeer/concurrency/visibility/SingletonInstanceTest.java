@@ -19,7 +19,7 @@ public class SingletonInstanceTest {
     }
 
     static class DoubleCheckedConfig {
-        private static DoubleCheckedConfig instance;
+        private static volatile DoubleCheckedConfig instance;
         private DoubleCheckedConfig() {}
 
         public static DoubleCheckedConfig getInstance() {
@@ -47,7 +47,7 @@ public class SingletonInstanceTest {
     @Test
     void concurrentSingletonTest() throws Exception {
         int n = 8;
-        var futures = ThreadUtil.submitParallel(8, i -> HolderConfig.getInstance());
+        var futures = ThreadUtil.submitParallel(8, i -> DoubleCheckedConfig.getInstance());
         var first = futures.get(0).get();
         for (var f : futures)
             assertSame(first, f.get());
