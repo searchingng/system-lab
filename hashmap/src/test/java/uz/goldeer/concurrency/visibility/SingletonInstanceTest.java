@@ -1,7 +1,7 @@
 package uz.goldeer.concurrency.visibility;
 
 import org.junit.jupiter.api.Test;
-import uz.goldeer.concurrency.util.ThreadUtil;
+import uz.goldeer.utils.ThreadUtil;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 

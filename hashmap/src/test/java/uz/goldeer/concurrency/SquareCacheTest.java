@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import uz.goldeer.concurrency.cache.NonLockedSquareCache;
 import uz.goldeer.concurrency.cache.SlowSquareCache;
 import uz.goldeer.concurrency.cache.SquareCache;
-import uz.goldeer.concurrency.util.ThreadUtil;
+import uz.goldeer.utils.ThreadUtil;
 
 import java.util.concurrent.atomic.AtomicInteger;
 

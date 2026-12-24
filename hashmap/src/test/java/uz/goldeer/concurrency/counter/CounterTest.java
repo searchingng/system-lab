@@ -1,7 +1,7 @@
 package uz.goldeer.concurrency.counter;
 
 import org.junit.jupiter.api.Test;
-import uz.goldeer.concurrency.util.ThreadUtil;
+import uz.goldeer.utils.ThreadUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;

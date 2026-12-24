@@ -2,7 +2,7 @@ package uz.goldeer.concurrency.visibility;
 
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.RepeatedTest;
-import uz.goldeer.concurrency.util.ThreadUtil;
+import uz.goldeer.utils.ThreadUtil;
 
 import java.util.ArrayList;
 import java.util.concurrent.ArrayBlockingQueue;

@@ -1,4 +1,4 @@
-package uz.goldeer.concurrency.util;
+package uz.goldeer.utils;
 
 import java.util.ArrayList;
 import java.util.List;
