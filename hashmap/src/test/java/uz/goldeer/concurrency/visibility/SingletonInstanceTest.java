@@ -46,7 +46,6 @@ public class SingletonInstanceTest {
 
     @Test
     void concurrentSingletonTest() throws Exception {
-        int n = 8;
         var futures = ThreadUtil.submitParallel(8, i -> DoubleCheckedConfig.getInstance());
         var first = futures.get(0).get();
         for (var f : futures)

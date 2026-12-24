@@ -29,12 +29,14 @@ public class ThreadUtil {
         return futures;
     }
     
-    public static <T> List<Future<T>> submitParallel(int threads, List<Function<Integer, T>> threadFunctions) throws Exception {
-        if (threads > threadFunctions.size())
-            throw new IllegalArgumentException();
-        
+    public static <T> List<Future<T>> submitParallel(List<Function<Integer, T>> threadFunctions) throws Exception {
+        return submitParallel(threadFunctions, 30);
+    }
+
+    public static <T> List<Future<T>> submitParallel(List<Function<Integer, T>> threadFunctions, int waitingSeconds) throws Exception {
         var start = new CountDownLatch(1);
         var futures = new ArrayList<Future<T>>();
+        int threads = threadFunctions.size();
 
         try (var pool = Executors.newFixedThreadPool(threads)) {
             for (int i = 0; i < threads; i++) {
@@ -47,7 +49,7 @@ public class ThreadUtil {
                 futures.add(f);
             }
             start.countDown();
-            for (var f : futures) f.get(30, TimeUnit.SECONDS);
+            for (var f : futures) f.get(waitingSeconds, TimeUnit.SECONDS);
         }
         return futures;
     }

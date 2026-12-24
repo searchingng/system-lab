@@ -75,7 +75,7 @@ public class IoCLikeTest {
             return null;
         });
 
-        ThreadUtil.submitParallel(2, tasks);
+        ThreadUtil.submitParallel(tasks);
 
     }
 
