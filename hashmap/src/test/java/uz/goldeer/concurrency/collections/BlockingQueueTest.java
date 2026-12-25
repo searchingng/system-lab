@@ -19,6 +19,7 @@ import java.util.function.Function;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class BlockingQueueTest {
 
@@ -69,7 +70,7 @@ public class BlockingQueueTest {
         assertEquals(0, queue.size());
         for (int i = 0; i < res.length; ++i) {
             var r = res[i];
-            assertEquals(1, r, "%d: %d marta öqilgan".formatted(i, r));
+            if (r != 1) fail("%d: %d marta öqilgan".formatted(i, r));
         }
     }
 
