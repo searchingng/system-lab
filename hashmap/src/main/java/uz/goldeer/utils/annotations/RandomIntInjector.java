@@ -7,7 +7,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class RandomIntInjector {
 
     private static final int MAX = Integer.MAX_VALUE;
-    private static final int MIN = Integer.MIN_VALUE;
+
     private static final List<Class<?>> TYPES = List.of(
             int.class, long.class, double.class, float.class,
             Integer.class, Long.class, Double.class, Float.class
