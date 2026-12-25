@@ -21,6 +21,7 @@ public class ThreadUtil {
                 futures.add(f);
             }
             start.countDown();
+            for (var f : futures) f.get();
         }
         return futures;
     }
@@ -41,6 +42,7 @@ public class ThreadUtil {
                 futures.add(f);
             }
             start.countDown();
+            for (var f : futures) f.get();
         }
         return futures;
     }

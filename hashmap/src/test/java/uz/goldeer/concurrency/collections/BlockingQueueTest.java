@@ -1,8 +1,9 @@
 package uz.goldeer.concurrency.collections;
 
 import lombok.SneakyThrows;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import uz.goldeer.concurrency.collections.queue.ArrayBQueue;
 import uz.goldeer.concurrency.collections.queue.BConsumer;
 import uz.goldeer.concurrency.collections.queue.BProducer;
@@ -27,10 +28,11 @@ public class BlockingQueueTest {
     final int N = 125_000;
 
     @SneakyThrows
-    @Test
     @Timeout(60)
-    void testParallelProducersAndConsumers() throws Exception {
-        final BQueue<Integer> queue = new ArrayBQueue<>(10);
+    @ParameterizedTest
+    @ValueSource(ints = {1, 16, 1024})
+    void testParallelProducersAndConsumers(int cap) throws Exception {
+        final BQueue<Integer> queue = new ArrayBQueue<>(cap);
         final CountDownLatch start = new CountDownLatch(1);
         final int totalSize = N * PRODUCERS;
 
@@ -54,7 +56,7 @@ public class BlockingQueueTest {
 
         List<int[]> results;
 
-        try (var pool = Executors.newFixedThreadPool(16)) {
+        try (var pool = Executors.newFixedThreadPool(PRODUCERS + CONSUMERS)) {
             var pf = ThreadUtil.submitAll(pool, producers);
             var cf = ThreadUtil.submitAll(pool, consumers);
             start.countDown();
@@ -67,7 +69,7 @@ public class BlockingQueueTest {
         assertEquals(0, queue.size());
         for (int i = 0; i < res.length; ++i) {
             var r = res[i];
-            assertEquals(1, r);
+            assertEquals(1, r, "%d: %d marta öqilgan".formatted(i, r));
         }
     }
 

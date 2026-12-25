@@ -18,7 +18,7 @@ public class BConsumer {
     public void consume() {
         int e;
         while ((e = queue.take()) != poison) {
-            consumed[e] = 1;
+            consumed[e]++;
         }
     }
 
