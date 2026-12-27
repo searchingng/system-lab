@@ -2,10 +2,10 @@ package uz.goldeer.concurrency.collections.queue;
 
 public class SimpleBQueue<T> implements BQueue<T> {
 
-    final Object[] items;
-    int takeIndex;
-    int putIndex;
-    int count;
+    private final Object[] items;
+    private int takeIndex;
+    private int putIndex;
+    private int count;
 
     public SimpleBQueue(int cap) {
         if (cap < 1)
@@ -17,33 +17,29 @@ public class SimpleBQueue<T> implements BQueue<T> {
         items[putIndex] = e;
         if (++putIndex == items.length) putIndex = 0;
         ++count;
+        notifyAll();
     }
 
+    @SuppressWarnings("unchecked")
     private T dequeue() {
         T e = (T) items[takeIndex];
+        items[takeIndex] = null;
         if (++takeIndex == items.length) takeIndex = 0;
         --count;
+        notifyAll();
         return e;
     }
 
     @Override
     public synchronized void put(T e) throws InterruptedException {
-        try {
-            while (count == items.length) wait();
-            enqueue(e);
-        } finally {
-            notifyAll();
-        }
+        while (count == items.length) wait();
+        enqueue(e);
     }
 
     @Override
     public synchronized T take() throws InterruptedException {
-        try {
             while (count == 0) wait();
             return dequeue();
-        } finally {
-            notifyAll();
-        }
     }
 
     @Override
