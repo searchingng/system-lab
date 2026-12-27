@@ -1,5 +1,7 @@
 package uz.goldeer.concurrency.collections.queue;
 
+import java.util.Objects;
+
 public class SimpleBQueue<T> implements BQueue<T> {
 
     private final Object[] items;
@@ -33,13 +35,13 @@ public class SimpleBQueue<T> implements BQueue<T> {
     @Override
     public synchronized void put(T e) throws InterruptedException {
         while (count == items.length) wait();
-        enqueue(e);
+        enqueue(Objects.requireNonNull(e));
     }
 
     @Override
     public synchronized T take() throws InterruptedException {
-            while (count == 0) wait();
-            return dequeue();
+        while (count == 0) wait();
+        return dequeue();
     }
 
     @Override
