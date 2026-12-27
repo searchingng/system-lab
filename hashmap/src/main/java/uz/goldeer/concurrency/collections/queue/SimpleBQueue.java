@@ -34,8 +34,9 @@ public class SimpleBQueue<T> implements BQueue<T> {
 
     @Override
     public synchronized void put(T e) throws InterruptedException {
+        Objects.requireNonNull(e);
         while (count == items.length) wait();
-        enqueue(Objects.requireNonNull(e));
+        enqueue(e);
     }
 
     @Override
