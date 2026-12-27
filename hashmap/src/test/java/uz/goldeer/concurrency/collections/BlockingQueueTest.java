@@ -4,10 +4,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import uz.goldeer.concurrency.collections.queue.ArrayBQueue;
-import uz.goldeer.concurrency.collections.queue.BConsumer;
-import uz.goldeer.concurrency.collections.queue.BProducer;
-import uz.goldeer.concurrency.collections.queue.BQueue;
+import uz.goldeer.concurrency.collections.queue.*;
 import uz.goldeer.utils.DataUtil;
 import uz.goldeer.utils.ExceptionUtil;
 import uz.goldeer.utils.ThreadUtil;
@@ -33,7 +30,8 @@ public class BlockingQueueTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 16, 1024})
     void testParallelProducersAndConsumers(int cap) throws Exception {
-        final BQueue<Integer> queue = new ArrayBQueue<>(cap);
+//        final BQueue<Integer> queue = new ArrayBQueue<>(cap);
+        final BQueue<Integer> queue = new SimpleBQueue<>(cap);
         final CountDownLatch start = new CountDownLatch(1);
         final int totalSize = N * PRODUCERS;
 
