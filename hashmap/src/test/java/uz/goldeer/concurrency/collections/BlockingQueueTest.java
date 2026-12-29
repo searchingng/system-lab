@@ -1,22 +1,26 @@
 package uz.goldeer.concurrency.collections;
 
 import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import uz.goldeer.concurrency.collections.queue.*;
 import uz.goldeer.utils.DataUtil;
 import uz.goldeer.utils.ExceptionUtil;
 import uz.goldeer.utils.ThreadUtil;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class BlockingQueueTest {
 
@@ -25,13 +29,34 @@ public class BlockingQueueTest {
     final int POISON = -1;
     final int N = 125_000;
 
+    static Stream<Arguments> correctQueues() {
+        var impls = new HashMap<String, IntFunction<BQueue<Integer>>>();
+        impls.put("ArrayBlockingQueue", ArrayBQueue::new);
+        impls.put("SimpleBQueue", SimpleBQueue::new);
+        impls.put("LockBQueue", CustomArrayBQueue::new);
+
+        return impls.entrySet().stream().flatMap(e ->
+                IntStream.of(1024, 16).mapToObj(cap ->
+                        Arguments.of(e.getKey(), e.getValue(), cap)
+                )
+        );
+    }
+
     @SneakyThrows
     @Timeout(60)
-    @ParameterizedTest
-    @ValueSource(ints = {1, 16, 1024})
-    void testParallelProducersAndConsumers(int cap) throws Exception {
-//        final BQueue<Integer> queue = new ArrayBQueue<>(cap);
-        final BQueue<Integer> queue = new SimpleBQueue<>(cap);
+    @ParameterizedTest(name = "{0}, cap={2}")
+    @MethodSource("correctQueues")
+    void correctQueuePasses(String name, IntFunction<BQueue<Integer>> factory, int cap) throws Exception {
+        testBQueue(factory.apply(cap));
+    }
+
+    @Timeout(60)
+    @Test
+    void failingQueueIsCaught() {
+        assertThrows(Throwable.class, () -> testBQueue(new FailingQueue<>(16)));
+    }
+
+    void testBQueue(final BQueue<Integer> queue) throws Exception {
         final CountDownLatch start = new CountDownLatch(1);
         final int totalSize = N * PRODUCERS;
 
@@ -72,14 +97,8 @@ public class BlockingQueueTest {
         }
     }
 
-    void sendPoisons(BQueue<Integer> queue) {
-        for (int i = 0; i < CONSUMERS; i++) {
-            try {
-                queue.put(POISON);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-        }
+    void sendPoisons(BQueue<Integer> queue) throws InterruptedException {
+        for (int i = 0; i < CONSUMERS; i++) queue.put(POISON);
     }
 
 }
