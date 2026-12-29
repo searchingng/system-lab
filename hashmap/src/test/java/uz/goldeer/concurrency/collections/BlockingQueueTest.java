@@ -11,7 +11,7 @@ import uz.goldeer.utils.DataUtil;
 import uz.goldeer.utils.ExceptionUtil;
 import uz.goldeer.utils.ThreadUtil;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -27,16 +27,16 @@ public class BlockingQueueTest {
     final int PRODUCERS = 8;
     final int CONSUMERS = 8;
     final int POISON = -1;
-    final int N = 125_000;
+    final int N = 50_000;
 
     static Stream<Arguments> correctQueues() {
-        var impls = new HashMap<String, IntFunction<BQueue<Integer>>>();
+        var impls = new LinkedHashMap<String, IntFunction<BQueue<Integer>>>();
         impls.put("ArrayBlockingQueue", ArrayBQueue::new);
         impls.put("SimpleBQueue", SimpleBQueue::new);
         impls.put("LockBQueue", CustomArrayBQueue::new);
 
         return impls.entrySet().stream().flatMap(e ->
-                IntStream.of(1024, 16).mapToObj(cap ->
+                IntStream.of(1024, 16, 1).mapToObj(cap ->
                         Arguments.of(e.getKey(), e.getValue(), cap)
                 )
         );

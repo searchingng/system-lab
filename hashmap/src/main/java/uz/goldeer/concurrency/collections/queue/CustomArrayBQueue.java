@@ -7,7 +7,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class CustomArrayBQueue<E> implements BQueue<E> {
 
     private final Object[] items;
-    final ReentrantLock lock;
+    private final ReentrantLock lock;
     private final Condition notFull;
     private final Condition notEmpty;
 
