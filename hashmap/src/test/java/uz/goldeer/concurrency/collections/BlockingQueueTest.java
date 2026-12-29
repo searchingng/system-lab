@@ -1,6 +1,5 @@
 package uz.goldeer.concurrency.collections;
 
-import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,7 +41,6 @@ public class BlockingQueueTest {
         );
     }
 
-    @SneakyThrows
     @Timeout(90)
     @ParameterizedTest(name = "{0}, cap={2}")
     @MethodSource("correctQueues")
