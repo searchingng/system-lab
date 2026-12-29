@@ -27,7 +27,7 @@ public class BlockingQueueTest {
     final int PRODUCERS = 8;
     final int CONSUMERS = 8;
     final int POISON = -1;
-    final int N = 50_000;
+    final int N = 125_000;
 
     static Stream<Arguments> correctQueues() {
         var impls = new LinkedHashMap<String, IntFunction<BQueue<Integer>>>();
@@ -43,7 +43,7 @@ public class BlockingQueueTest {
     }
 
     @SneakyThrows
-    @Timeout(60)
+    @Timeout(90)
     @ParameterizedTest(name = "{0}, cap={2}")
     @MethodSource("correctQueues")
     void correctQueuePasses(String name, IntFunction<BQueue<Integer>> factory, int cap) throws Exception {
