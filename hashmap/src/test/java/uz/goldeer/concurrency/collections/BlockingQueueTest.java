@@ -23,10 +23,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class BlockingQueueTest {
 
-    final int PRODUCERS = 8;
-    final int CONSUMERS = 8;
-    final int POISON = -1;
-    final int N = 125_000;
+    private static final int PRODUCERS = 8;
+    private static final int CONSUMERS = 8;
+    private static final int POISON = -1;
+    private static final int N = 125_000;
 
     static Stream<Arguments> correctQueues() {
         var impls = new LinkedHashMap<String, IntFunction<BQueue<Integer>>>();
